@@ -106,7 +106,7 @@ void HgcrocResponse::init(const SimParam& pars, const Geometry& geometry)
 }
 
 template void HgcrocResponse::init<PadSimParam>(const PadSimParam&, const Geometry&);
-// add HCAL here once it provides the same parameters, and implement buildHCALChannelLookup()
+template void HgcrocResponse::init<HCALSimParam>(const HCALSimParam&, const Geometry&);
 
 void HgcrocResponse::loadCalibLowRange(const std::string& filepath)
 {
