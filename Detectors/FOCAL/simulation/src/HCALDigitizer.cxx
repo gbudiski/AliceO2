@@ -36,7 +36,7 @@ void HCALDigitizer::init()
   mSiPMResponse.setRandomGenerator(&mRandomGenerator);
   mSiPMResponse.init();
 
-  mHgcrocResponse.init(param);
+  mHgcrocResponse.init(param, *mGeometry);
 
   if (param.mDebugStream) {
     mDebugStream = std::make_unique<o2::utils::TreeStreamRedirector>("focalhdigitsDebug.root", "RECREATE");

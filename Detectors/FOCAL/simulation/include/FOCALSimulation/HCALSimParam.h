@@ -72,6 +72,7 @@ class HCALSimParam : public o2::conf::ConfigurableParamHelper<HCALSimParam>
   int mNAsics{18}; // test-beam 2023 setup
   int mNChannels{72};
   int mADCMax{1023}; // 10-bit ADC
+  int mTOTMax{4095};
 
   // sanity windows for the calibration fits (from the test-beam analysis)
   float mADCSlopeMin{2500.f};
