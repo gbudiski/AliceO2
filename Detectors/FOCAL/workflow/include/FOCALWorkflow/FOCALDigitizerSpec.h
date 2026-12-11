@@ -20,6 +20,7 @@
 #include "FOCALBase/Hit.h"
 #include "FOCALSimulation/SDigitizer.h"
 #include "FOCALSimulation/HCALDigitizer.h"
+#include "FOCALSimulation/PadsDigitizer.h"
 #include <DetectorsBase/BaseDPLDigitizer.h>
 
 class TChain;
@@ -68,6 +69,7 @@ class DigitizerSpec final : public o2::base::BaseDPLDigitizer, public o2::framew
   std::vector<Hit> mHits;                  ///< Vector with input hits
   std::vector<TChain*> mSimChains;         ///< Chains with the simulated hits
   o2::focal::HCALDigitizer mHCALDigitizer; ///< HCAL digitizer
+  o2::focal::PadsDigitizer mPadsDigitizer; ///< Pads digitizer
 };
 
 /// \brief Create the DPL processor spec of the FOCAL digitizer

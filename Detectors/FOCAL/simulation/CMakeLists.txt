@@ -18,6 +18,7 @@ o2_add_library(FOCALSimulation
     src/HCALDigitizer.cxx
     src/PadSimParam.cxx
     src/HgcrocResponse.cxx
+    src/PadsDigitizer.cxx
     PUBLIC_LINK_LIBRARIES ROOT::TreePlayer O2::FOCALBase O2::DetectorsBase O2::SimConfig O2::SimulationDataFormat O2::Headers O2::DataFormatsFOCAL O2::FOCALReconstruction
     AliceO2::InfoLogger
     Microsoft.GSL::GSL)
@@ -31,7 +32,20 @@ o2_target_root_dictionary(
     include/FOCALSimulation/SiPMResponse.h
     include/FOCALSimulation/HCALDigitizer.h
     include/FOCALSimulation/PadSimParam.h
-    include/FOCALSimulation/HgcrocResponse.h)
+    include/FOCALSimulation/HgcrocResponse.h
+    include/FOCALSimulation/PadsDigitizer.h)
+
+o2_add_test(HgcrocResponse
+    SOURCES test/testHgcrocResponse.cxx
+    PUBLIC_LINK_LIBRARIES O2::FOCALSimulation
+    COMPONENT_NAME focal
+    LABELS focal)
+
+o2_add_test(PadsDigitizer
+    SOURCES test/testPadsDigitizer.cxx
+    PUBLIC_LINK_LIBRARIES O2::FOCALSimulation
+    COMPONENT_NAME focal
+    LABELS focal)
 
 o2_data_file(COPY geometryFiles  DESTINATION Detectors/Geometry/FOC/)
 o2_data_file(COPY data DESTINATION Detectors/FOC/simulation)

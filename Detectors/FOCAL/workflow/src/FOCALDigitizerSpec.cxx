@@ -56,8 +56,11 @@ void DigitizerSpec::initDigitizerTask(framework::InitContext& ctx)
 
   mSumDigitizer.setGeometry(geom);
 
-  mHCALDigitizer.setGeometry(geom);
-  mHCALDigitizer.init();
+  // mHCALDigitizer.setGeometry(geom);
+  // mHCALDigitizer.init();
+
+  mPadsDigitizer.setGeometry(geom);
+  mPadsDigitizer.init();
 
   mFinished = false;
 }
@@ -83,7 +86,8 @@ void DigitizerSpec::run(framework::ProcessingContext& ctx)
   TStopwatch timer;
   timer.Start();
 
-  mHCALDigitizer.clear();
+  // mHCALDigitizer.clear();
+  mPadsDigitizer.clear();
 
   // Single loop over collisions.
   // v0: every collision is treated as triggered (TODO: trigger selection, e.g. FIT minimum bias, and pile-up).
@@ -93,6 +97,7 @@ void DigitizerSpec::run(framework::ProcessingContext& ctx)
     // Key = (subsystem, cell index): the cell index (SDigit::getIndex) is unique inside each subsystem.
     std::map<std::tuple<int, int>, o2::focal::LabeledSDigit> digitsInCollision;
     std::vector<o2::focal::LabeledSDigit> sdigitsHCAL;
+    std::vector<o2::focal::LabeledSDigit> sdigitsPads;
 
     for (auto& part : eventParts[collID]) {
       mSumDigitizer.setCurrEvID(part.entryID);
@@ -126,17 +131,29 @@ void DigitizerSpec::run(framework::ProcessingContext& ctx)
       if (labeledDigit.getSubsystem() == SDigit::kHCAL) {
         sdigitsHCAL.push_back(labeledDigit);
       }
+
+      // Build vector of Pad SDigits
+      if (labeledDigit.getSubsystem() == SDigit::kEPads) {
+        sdigitsPads.push_back(labeledDigit);
+      }
     }
     const int nDigits = digitsOut.size() - firstDigit;
     triggerRecordsOut.emplace_back(timesview[collID], firstDigit, nDigits); // all subsystems (range mAllData)
 
     // Running HCALDigitizer
-    mHCALDigitizer.setEventTime(timesview[collID]);
-    mHCALDigitizer.process(sdigitsHCAL);
+    // mHCALDigitizer.setEventTime(timesview[collID]);
+    // mHCALDigitizer.process(sdigitsHCAL);
+
+    // Running PadsDigitizer
+    mPadsDigitizer.setEventTime(timesview[collID]);
+    mPadsDigitizer.process(sdigitsPads);
   }
 
-  mHCALDigitizer.finish();
-  mHCALDigitizer.endDebugStream();
+  // mHCALDigitizer.finish();
+  // mHCALDigitizer.endDebugStream();
+
+  mPadsDigitizer.finish();
+  mPadsDigitizer.endDebugStream();
 
   LOG(info) << "FOCAL digitizer: " << digitsOut.size() << " digits in " << triggerRecordsOut.size() << " trigger records";
 
@@ -146,10 +163,24 @@ void DigitizerSpec::run(framework::ProcessingContext& ctx)
     ctx.outputs().snapshot(Output{"FOC", "DIGITSMCTR", 0}, labelsOut);
   }
 
+  /*
   ctx.outputs().snapshot(Output{"FOC", "HCALDIGITS", 0}, mHCALDigitizer.getDigits());
   ctx.outputs().snapshot(Output{"FOC", "HCALTRGR", 0}, mHCALDigitizer.getTriggerRecords());
   if (ctx.outputs().isAllowed({"FOC", "HCALMCTR", 0})) {
     ctx.outputs().snapshot(Output{"FOC", "HCALMCTR", 0}, mHCALDigitizer.getMCLabels());
+  }
+  */
+
+  ctx.outputs().snapshot(Output{"FOC", "HCALDIGITS", 0}, std::vector<Digit>{});
+  ctx.outputs().snapshot(Output{"FOC", "HCALTRGR", 0}, std::vector<TriggerRecord>{});
+  if (ctx.outputs().isAllowed({"FOC", "HCALMCTR", 0})) {
+    ctx.outputs().snapshot(Output{"FOC", "HCALMCTR", 0}, o2::dataformats::MCTruthContainer<MCLabel>{});
+  }
+
+  ctx.outputs().snapshot(Output{"FOC", "PADSDIGITS", 0}, mPadsDigitizer.getDigits());
+  ctx.outputs().snapshot(Output{"FOC", "PADSTRGR", 0}, mPadsDigitizer.getTriggerRecords());
+  if (ctx.outputs().isAllowed({"FOC", "PADSMCTR", 0})) {
+    ctx.outputs().snapshot(Output{"FOC", "PADSMCTR", 0}, mPadsDigitizer.getMCLabels());
   }
 
   const o2::parameters::GRPObject::ROMode roMode = o2::parameters::GRPObject::TRIGGERING;
@@ -178,6 +209,12 @@ o2::framework::DataProcessorSpec getFOCALDigitizerSpec(int channel, bool mctruth
   outputs.emplace_back("FOC", "HCALTRGR", 0, Lifetime::Timeframe);
   if (mctruth) {
     outputs.emplace_back("FOC", "HCALMCTR", 0, Lifetime::Timeframe);
+  }
+
+  outputs.emplace_back("FOC", "PADSDIGITS", 0, Lifetime::Timeframe);
+  outputs.emplace_back("FOC", "PADSTRGR", 0, Lifetime::Timeframe);
+  if (mctruth) {
+    outputs.emplace_back("FOC", "PADSMCTR", 0, Lifetime::Timeframe);
   }
 
   std::vector<o2::framework::InputSpec> inputs;

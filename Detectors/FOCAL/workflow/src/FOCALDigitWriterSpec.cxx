@@ -33,7 +33,10 @@ DataProcessorSpec getFOCALDigitWriterSpec(bool mctruth)
                                 BranchDefinition<o2::dataformats::MCTruthContainer<o2::focal::MCLabel>>{InputSpec{"focaldigitlabels", "FOC", "DIGITSMCTR"}, "FOCALDigitMCTruth", mctruth ? 1 : 0},
                                 BranchDefinition<std::vector<o2::focal::Digit>>{InputSpec{"focalhdigits", "FOC", "HCALDIGITS"}, "FOCALHDigit"},
                                 BranchDefinition<std::vector<o2::focal::TriggerRecord>>{InputSpec{"focalhtrgrecord", "FOC", "HCALTRGR"}, "FOCALHDigitTRGR"},
-                                BranchDefinition<o2::dataformats::MCTruthContainer<o2::focal::MCLabel>>{InputSpec{"focalhdigitlabels", "FOC", "HCALMCTR"}, "FOCALHDigitMCTruth", mctruth ? 1 : 0})();
+                                BranchDefinition<o2::dataformats::MCTruthContainer<o2::focal::MCLabel>>{InputSpec{"focalhdigitlabels", "FOC", "HCALMCTR"}, "FOCALHDigitMCTruth", mctruth ? 1 : 0},
+                                BranchDefinition<std::vector<o2::focal::Digit>>{InputSpec{"focaledigits", "FOC", "PADSDIGITS"}, "FOCALEDigit"},
+                                BranchDefinition<std::vector<o2::focal::TriggerRecord>>{InputSpec{"focaletrgrecord", "FOC", "PADSTRGR"}, "FOCALEDigitTRGR"},
+                                BranchDefinition<o2::dataformats::MCTruthContainer<o2::focal::MCLabel>>{InputSpec{"focaledigitlabels", "FOC", "PADSMCTR"}, "FOCALEDigitMCTruth", mctruth ? 1 : 0})();
 }
 } // end namespace focal
 } // end namespace o2
